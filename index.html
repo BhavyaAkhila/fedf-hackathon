@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>EduERP - Student Project</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background:#f4f5f9; color:#212121; line-height:1.6; }
+        
+       
+        header { 
+            background:#283593; 
+            color:#fff; 
+            padding:12px 20px; 
+            display:flex; 
+            justify-content:space-between; 
+            align-items:center; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        header h1 { font-size:20px; font-weight: 500; }
+        header .user-info { font-size:14px; display: flex; align-items: center; gap: 10px; }
+
+        .container { 
+            display:grid; 
+            grid-template-columns:250px 1fr;
+            min-height:calc(100vh - 44px); 
+        }
+        
+        /* Navigation (Sidebar) */
+        nav { 
+            background:#1a237e; /* Darker Indigo */
+            color:#fff; 
+            padding:20px 0; 
+            box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+        }
+        nav h2 { 
+            font-size:14px; 
+            text-transform:uppercase; 
+            padding:0 20px 15px; 
+            opacity:0.7; 
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        .menu { list-style:none; }
+        .menu li { 
+            padding:12px 20px; 
+            cursor:pointer; 
+            font-size:15px; 
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s, padding-left 0.2s; /* Smooth transition */
+        }
+        .menu li:hover { 
+            background:#3949ab; 
+            padding-left: 25px; /* Subtle movement on hover */
+        }
+        .menu li.active { 
+            background:#3949ab; 
+            font-weight: bold;
+            border-left: 4px solid #ffc107; /* Accent line for active item */
+            padding-left: 20px;
+        }
+        .menu li i { width: 20px; text-align: center; } /* For icons */
+
+
+        /* Main Content */
+        main { padding:20px; }
+        .hidden { display:none; }
+        
+        main h2 { color: #283593; font-size: 22px; margin-bottom: 15px; border-bottom: 2px solid #e0e0e0; padding-bottom: 5px; }
+        main h3 { font-size: 16px; margin-top: 20px; margin-bottom: 8px; color: #444; }
+
+
+        /* Cards */
+        .card-grid { 
+            display:grid; 
+            grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); /* Slightly wider min-width */
+            gap:15px; 
+            margin-bottom:25px; 
+        }
+        .card { 
+            background:#fff; 
+            padding:18px; 
+            border-radius:8px; /* Softer corners */
+            box-shadow:0 4px 6px rgba(0,0,0,0.08); /* More defined shadow */
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow:0 6px 10px rgba(0,0,0,0.1);
+        }
+        .card h3 { font-size:14px; margin-bottom:6px; color: #555; font-weight: normal; }
+        .card p { font-size:28px; font-weight:bold; color:#283593; }
+
+        /* Tables */
+        table { width:100%; border-collapse:collapse; margin-top:15px; font-size:14px; background: #fff; border-radius: 6px; overflow: hidden; }
+        th, td { padding:12px; border:none; border-bottom:1px solid #eee; text-align:left; }
+        th { background:#e8eaf6; font-weight: bold; color: #1a237e; }
+        tr:last-child td { border-bottom: none; }
+        tr:nth-child(even) { background-color: #f9f9f9; } /* Zebra striping */
+
+        /* Forms */
+        form { margin-top:15px; display:grid; gap:12px; max-width:450px; padding: 15px; background: #fff; border-radius: 8px; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+        label { font-size:14px; font-weight: 500; color: #333; }
+        input, select, textarea { 
+            padding:8px 10px; 
+            font-size:15px; 
+            width:100%; 
+            border:1px solid #ccc; 
+            border-radius:4px; 
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, select:focus, textarea:focus { border-color: #283593; outline: none; box-shadow: 0 0 0 2px rgba(40, 53, 147, 0.2); }
+        button { 
+            padding:10px 15px; 
+            font-size:15px; 
+            border:none; 
+            border-radius:4px; 
+            background:#283593; 
+            color:#fff; 
+            cursor:pointer; 
+            transition: background 0.2s, transform 0.1s;
+        }
+        button:hover { background: #3949ab; }
+        button:active { transform: scale(0.98); }
+        button.secondary { background:#757575; }
+        button.secondary:hover { background:#616161; }
+
+        /* Utility */
+        .tag { 
+            display:inline-block; 
+            padding:4px 8px; 
+            border-radius:12px; 
+            font-size:12px; 
+            background:#e0e0e0; 
+            color: #333;
+            font-weight: 600;
+        }
+        /* Specific tag styles for clarity */
+        .tag.Active { background: #e8f5e9; color: #2e7d32; }
+        .tag.Blocked { background: #ffebee; color: #c62828; }
+
+
+        /* Login screen */
+        #loginScreen { position:fixed; inset:0; background:#1a237e; display:flex; align-items:center; justify-content:center; z-index: 1000; }
+        .login-box { background:#fff; padding:30px; border-radius:10px; width:360px; box-shadow:0 5px 15px rgba(0,0,0,0.4); text-align: center;}
+        .login-box h2 { margin-bottom:15px; font-size:24px; color: #283593; }
+        .login-box small { display:block; margin-bottom:15px; font-size:13px; opacity:0.8; }
+        .login-users { margin-top:10px; font-size:14px; text-align: left; background: #f0f4c3; padding: 10px; border-radius: 4px; }
+        .login-users code { display:block; margin-bottom:4px; font-family: monospace; }
+        
+        .login-box form { max-width: none; margin: 20px 0 0; padding: 0; background: transparent; box-shadow: none; }
+
+
+        /* Responsive Adjustments */
+        @media (max-width:992px){
+            .container { grid-template-columns:200px 1fr; } /* Slightly narrower sidebar on medium screens */
+            nav h2 { padding:0 15px 10px; }
+            .menu li { padding:10px 15px; }
+        }
+
+        @media (max-width:768px){
+            .container { grid-template-columns:1fr; }
+            nav { grid-row:2; display:flex; overflow-x:auto; padding: 0; }
+            nav h2 { display:none; }
+            .menu { display:flex; padding: 0; }
+            .menu li { white-space:nowrap; padding: 10px 15px; border-bottom: 4px solid transparent; }
+            .menu li.active { border-left: none; border-bottom: 4px solid #ffc107; padding: 10px 15px; }
+            .menu li:hover { padding-left: 15px; }
+            .menu li i { display: none; } /* Hide icons in mobile menu for space */
+            header { flex-direction: column; gap: 8px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="loginScreen">
+        <div class="login-box">
+            <h2>EduERP Login 🔑</h2>
+            <small>For demo, choose one of these users:</small>
+            <div class="login-users">
+                <code>admin@demo.com (Admin)</code>
+                <code>teacher@demo.com (Teacher)</code>
+                <code>student@demo.com (Student)</code>
+                <code>manager@demo.com (Institution Admin)</code>
+            </div>
+            <form id="loginForm">
+                <label>Email</label>
+                <input type="email" id="loginEmail" required />
+                <label>Password (any)</label>
+                <input type="password" id="loginPassword" required />
+                <button type="submit">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <header>
+        <h1>EduERP – Educational ERP (Student Project)</h1>
+        <div class="user-info">
+            <span id="currentRole">Role: -</span> |
+            <span id="currentUser">User: Guest</span> |
+            <button class="secondary" id="logoutBtn">Logout</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <nav>
+            <h2>Menu</h2>
+            <ul class="menu" id="menuList">
+                </ul>
+        </nav>
+
+        <main>
+            <section id="page-dashboard">
+                <h2>📊 Dashboard</h2>
+                <div class="card-grid">
+                    <div class="card">
+                        <h3>Total Students</h3>
+                        <p id="statStudents">0</p>
+                    </div>
+                    <div class="card">
+                        <h3>Total Teachers</h3>
+                        <p id="statTeachers">0</p>
+                    </div>
+                    <div class="card">
+                        <h3>Active Courses</h3>
+                        <p id="statCourses">0</p>
+                    </div>
+                    <div class="card">
+                        <h3>Modules Enabled</h3>
+                        <p id="statModules">0</p>
+                    </div>
+                </div>
+                <h2>Recent Activity</h2>
+                <ul>
+                    <li>Demo data loaded for this ERP instance.</li>
+                    <li>Use the menu to explore Admin, Teacher, Student, and Manager views.</li>
+                </ul>
+            </section>
+
+            <section id="page-admin-users" class="hidden">
+                <h2>🧑‍💻 User Management (Admin)</h2>
+                <p>Admin can create, edit, and block users for this ERP.</p>
+
+                <h3>Existing Users</h3>
+                <table>
+                    <thead>
+                        <tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="usersTableBody"></tbody>
+                </table>
+
+                <h3>Add New User</h3>
+                <form id="addUserForm">
+                    <label>Name</label>
+                    <input id="addUserName" required />
+                    <label>Email</label>
+                    <input id="addUserEmail" type="email" required />
+                    <label>Role</label>
+                    <select id="addUserRole">
+                        <option>Admin</option>
+                        <option>Teacher</option>
+                        <option>Student</option>
+                        <option>Institution Admin</option>
+                    </select>
+                    <button type="submit">Add User</button>
+                </form>
+            </section>
+
+            <section id="page-admin-settings" class="hidden">
+                <h2>⚙️ ERP Settings (Admin)</h2>
+                <p>Toggle modules and academic settings used across the system.</p>
+
+                <form id="settingsForm">
+                    <h3>Modules</h3>
+                    <label><input type="checkbox" id="setAttendance" checked /> Attendance Module</label>
+                    <label><input type="checkbox" id="setGrading" checked /> Grading Module</label>
+                    <label><input type="checkbox" id="setScheduling" checked /> Scheduling Module</label>
+                    <label><input type="checkbox" id="setCommunication" checked /> Communication Module</label>
+
+                    <h3>Academic Configuration</h3>
+                    <label>Grading System</label>
+                    <select id="setGradingSystem">
+                        <option value="percentage">Percentage</option>
+                        <option value="cgpa">CGPA</option>
+                        <option value="letters">Letter Grades (A–F)</option>
+                    </select>
+
+                    <label>Academic Year</label>
+                    <input id="setYear" value="2025-2026" />
+
+                    <label>Default Semester</label>
+                    <input id="setSemester" value="1" />
+
+                    <button type="submit">Save Settings</button>
+                </form>
+            </section>
+
+            <section id="page-admin-access" class="hidden">
+                <h2>🛡️ Role & Access (Read only)</h2>
+                <p>This matrix shows which role can access each module in this demo.</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Module</th><th>Admin</th><th>Teacher</th><th>Student</th><th>Inst. Admin</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Dashboard</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td></tr>
+                        <tr><td>User Management</td><td>✔</td><td></td><td></td><td></td></tr>
+                        <tr><td>Attendance</td><td>✔</td><td>✔ (Mark)</td><td>View</td><td>✔</td></tr>
+                        <tr><td>Grading</td><td>✔</td><td>✔ (Mark)</td><td>View</td><td>✔</td></tr>
+                        <tr><td>Scheduling</td><td>✔</td><td>✔</td><td>View</td><td>✔</td></tr>
+                        <tr><td>Reports</td><td>✔</td><td>✔</td><td></td><td>✔</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="page-teacher-classes" class="hidden">
+                <h2>📅 My Classes & Attendance (Teacher)</h2>
+                <p>Teacher can see today's schedule and manage attendance for their sections.</p>
+
+                <h3>Today's Classes</h3>
+                <table>
+                    <thead><tr><th>Time</th><th>Course</th><th>Room</th><th>Section</th></tr></thead>
+                    <tbody id="teacherClassesBody"></tbody>
+                </table>
+
+                <h3>Mark Attendance</h3>
+                <label>Select Class</label>
+                <select id="attClassSelect"></select>
+                
+                <h3>Students List</h3>
+                <table>
+                    <thead><tr><th>Student ID</th><th>Student Name</th><th>Section</th><th>Present?</th></tr></thead>
+                    <tbody id="attTableBody"></tbody>
+                </table>
+                <button id="saveAttendanceBtn">Save Attendance</button>
+            </section>
+
+            <section id="page-teacher-grades" class="hidden">
+                <h2>📝 Grades (Teacher)</h2>
+                <p>Enter or update marks for students in a selected course.</p>
+
+                <label>Select Course</label>
+                <select id="gradeCourseSelect"></select>
+
+                <table>
+                    <thead><tr><th>Student</th><th>Marks (Max 100)</th></tr></thead>
+                    <tbody id="gradeTableBody"></tbody>
+                </table>
+                <button id="saveGradesBtn">Save Grades</button>
+            </section>
+
+            <section id="page-student-dashboard" class="hidden">
+                <h2>🎓 Student Dashboard</h2>
+                <div class="card-grid">
+                    <div class="card">
+                        <h3>Attendance %</h3>
+                        <p id="stuAttendance">92%</p>
+                    </div>
+                    <div class="card">
+                        <h3>Current GPA</h3>
+                        <p id="stuGpa">8.3</p>
+                    </div>
+                    <div class="card">
+                        <h3>Upcoming Classes</h3>
+                        <p id="stuUpcoming">3</p>
+                    </div>
+                </div>
+
+                <h3>Announcements</h3>
+                <ul id="stuAnnouncements"></ul>
+            </section>
+
+            <section id="page-student-records" class="hidden">
+                <h2>📜 My Academic Records</h2>
+                <h3>Attendance by Course</h3>
+                <table>
+                    <thead><tr><th>Course</th><th>Attended</th><th>Total</th><th>%</th></tr></thead>
+                    <tbody id="stuAttTableBody"></tbody>
+                </table>
+
+                <h3>Grades</h3>
+                <table>
+                    <thead><tr><th>Course</th><th>Marks</th></tr></thead>
+                    <tbody id="stuGradeTableBody"></tbody>
+                </table>
+            </section>
+
+            <section id="page-manager-reports" class="hidden">
+                <h2>📈 Institution Reports (Inst. Admin)</h2>
+                <p>High-level reports for management.</p>
+
+                <h3>Average Attendance by Section</h3>
+                <table>
+                    <thead><tr><th>Section</th><th>Average %</th></tr></thead>
+                    <tbody id="mgrAttBody"></tbody>
+                </table>
+
+                <h3>Average Grade by Course</h3>
+                <table>
+                    <thead><tr><th>Course</th><th>Average Marks</th></tr></thead>
+                    <tbody id="mgrGradeBody"></tbody>
+                </table>
+            </section>
+
+            <section id="page-about" class="hidden">
+                <h2>ℹ️ About this ERP (Student Project)</h2>
+                <p>
+                    This front-end ERP demo was built as a student project for educational institutions.
+                    It showcases realistic modules like user management, attendance, grading, reporting,
+                    and role-based access without a backend server.
+                </p>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Dummy data
+        const users = [
+            { id:1, name:"System Admin", email:"admin@demo.com", role:"Admin", status:"Active" },
+            { id:2, name:"Prof. Sharma", email:"teacher@demo.com", role:"Teacher", status:"Active" },
+            { id:3, name:"Rahul Singh", email:"student@demo.com", role:"Student", status:"Active" },
+            { id:4, name:"College Manager", email:"manager@demo.com", role:"Institution Admin", status:"Active" }
+        ];
+
+        const settings = {
+            attendance:true,
+            grading:true,
+            scheduling:true,
+            communication:true,
+            gradingSystem:"percentage",
+            year:"2025-2026",
+            semester:"1"
+        };
+
+        const classes = [
+            { id:1, course:"DBMS", time:"09:00", room:"C-201", section:"BSc CS 1A" },
+            { id:2, course:"OOP", time:"11:00", room:"C-105", section:"BSc CS 1A" },
+            { id:3, course:"Maths", time:"14:00", room:"C-305", section:"BSc CS 1B" }
+        ];
+
+        const students = [
+            { id:101, name:"Rahul Singh", section:"BSc CS 1A" },
+            { id:102, name:"Anita Rao", section:"BSc CS 1A" },
+            { id:103, name:"Vikram Patil", section:"BSc CS 1A" },
+            { id:104, name:"Priya Mehta", section:"BSc CS 1B" },
+            { id:105, name:"Arjun Kumar", section:"BSc CS 1B" }
+        ];
+
+        let attendanceRecords = []; // {classId, studentId, present}
+        let gradeRecords = [];      // {course, studentId, marks}
+        let announcements = [
+            { text:"Mid-semester exams will start from 10th Jan.", by:"Teacher" },
+            { text:"Submit assignment 2 for DBMS before Friday.", by:"Teacher" }
+        ];
+
+        let currentUser = null;
+
+        const menuConfig = {
+            "Admin":[
+                { id:"dashboard", label:"Dashboard", icon:"fa-solid fa-gauge-high" },
+                { id:"admin-users", label:"User Management", icon:"fa-solid fa-users" },
+                { id:"admin-settings", label:"ERP Settings", icon:"fa-solid fa-gear" },
+                { id:"admin-access", label:"Role & Access", icon:"fa-solid fa-shield-halved" },
+                { id:"about", label:"About", icon:"fa-solid fa-circle-info" }
+            ],
+            "Teacher":[
+                { id:"dashboard", label:"Dashboard", icon:"fa-solid fa-gauge-high" },
+                { id:"teacher-classes", label:"My Classes & Attendance", icon:"fa-solid fa-calendar-check" },
+                { id:"teacher-grades", label:"Grades", icon:"fa-solid fa-clipboard-check" },
+                { id:"about", label:"About", icon:"fa-solid fa-circle-info" }
+            ],
+            "Student":[
+                { id:"dashboard", label:"Common Dashboard", icon:"fa-solid fa-gauge-high" },
+                { id:"student-dashboard", label:"My Dashboard", icon:"fa-solid fa-graduation-cap" },
+                { id:"student-records", label:"My Records", icon:"fa-solid fa-file-lines" },
+                { id:"about", label:"About", icon:"fa-solid fa-circle-info" }
+            ],
+            "Institution Admin":[
+                { id:"dashboard", label:"Dashboard", icon:"fa-solid fa-gauge-high" },
+                { id:"manager-reports", label:"Institution Reports", icon:"fa-solid fa-clipboard-list" },
+                { id:"about", label:"About", icon:"fa-solid fa-circle-info" }
+            ]
+        };
+
+        const allPages = Array.from(document.querySelectorAll("main section"));
+        const menuList = document.getElementById("menuList");
+
+        function renderStats(){
+            const totalStudents = users.filter(u=>u.role==="Student").length;
+            const totalTeachers = users.filter(u=>u.role==="Teacher").length;
+            document.getElementById("statStudents").textContent = totalStudents;
+            document.getElementById("statTeachers").textContent = totalTeachers;
+            document.getElementById("statCourses").textContent = 3;
+            const enabled = [settings.attendance, settings.grading, settings.scheduling, settings.communication].filter(Boolean).length;
+            document.getElementById("statModules").textContent = enabled;
+        }
+
+        function showPage(pageId){
+            allPages.forEach(sec => {
+                sec.classList.toggle("hidden", sec.id !== "page-" + pageId);
+            });
+            Array.from(menuList.children).forEach(li=>{
+                li.classList.toggle("active", li.dataset.page === pageId);
+            });
+        }
+
+        function buildMenu(){
+            menuList.innerHTML = "";
+            const role = currentUser?.role || "Student";
+            const items = menuConfig[role];
+            items.forEach(item=>{
+                const li = document.createElement("li");
+                li.innerHTML = `<i class="${item.icon}"></i> ${item.label}`; 
+                li.dataset.page = item.id;
+                li.addEventListener("click", ()=>showPage(item.id));
+                menuList.appendChild(li);
+            });
+            showPage(items[0].id);
+        }
+
+        function renderUsersTable(){
+            const tbody = document.getElementById("usersTableBody");
+            tbody.innerHTML = "";
+            users.forEach(u=>{
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${u.id}</td>
+                    <td>${u.name}</td>
+                    <td>${u.email}</td>
+                    <td>${u.role}</td>
+                    <td><span class="tag ${u.status}">${u.status}</span></td>
+                    <td>
+                        <button onclick="blockUser(${u.id})">Toggle Status</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function blockUser(id){
+            const u = users.find(x=>x.id===id);
+            if(!u) return;
+            u.status = u.status === "Active" ? "Blocked" : "Active";
+            renderUsersTable();
+        }
+        window.blockUser = blockUser; // expose for inline onclick
+
+        function renderTeacherClasses(){
+            const body = document.getElementById("teacherClassesBody");
+            body.innerHTML = "";
+            classes.forEach(c=>{
+                const tr = document.createElement("tr");
+                tr.innerHTML = `<td>${c.time}</td><td>${c.course}</td><td>${c.room}</td><td>${c.section}</td>`;
+                body.appendChild(tr);
+            });
+        }
+
+        function renderAttendanceUI(){
+            const classSelect = document.getElementById("attClassSelect");
+            const attBody = document.getElementById("attTableBody");
+            classSelect.innerHTML = "";
+            classes.forEach(c=>{
+                const opt = document.createElement("option");
+                opt.value = c.id;
+                opt.textContent = c.course + " - " + c.section;
+                classSelect.appendChild(opt);
+            });
+
+            function buildTable(){
+                attBody.innerHTML = "";
+                const selectedClassId = parseInt(classSelect.value, 10);
+                const selectedClass = classes.find(c => c.id === selectedClassId);
+                if (!selectedClass) return;
+                // Filter students by the selected class's section
+                const sectionStudents = students.filter(s => s.section === selectedClass.section);
+                
+                if (sectionStudents.length === 0) {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `<td colspan="4" style="text-align:center; color: #cc3333;">No students found for this section.</td>`;
+                    attBody.appendChild(tr);
+                    return;
+                }
+                
+                sectionStudents.forEach(s=>{
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td>${s.id}</td>
+                        <td>${s.name}</td>
+                        <td>${s.section}</td>
+                        <td><input type="checkbox" data-stu="${s.id}" checked /></td>
+                    `;
+                    attBody.appendChild(tr);
+                });
+            }
+            buildTable();
+            classSelect.onchange = buildTable;
+        }
+
+        function renderGradeUI(){
+            const courseSelect = document.getElementById("gradeCourseSelect");
+            const body = document.getElementById("gradeTableBody");
+            courseSelect.innerHTML = "";
+            const courses = ["DBMS","OOP","Maths"];
+            courses.forEach(c=>{
+                const opt = document.createElement("option");
+                opt.value = c;
+                opt.textContent = c;
+                courseSelect.appendChild(opt);
+            });
+
+            function buildTable(){
+                body.innerHTML = "";
+                students.forEach(s=>{
+                    const tr = document.createElement("tr");
+                    const existing = gradeRecords.find(g=>g.course===courseSelect.value && g.studentId===s.id);
+                    tr.innerHTML = `
+                        <td>${s.name}</td>
+                        <td><input type="number" min="0" max="100" value="${existing ? existing.marks : 0}" data-stu="${s.id}" /></td>
+                    `;
+                    body.appendChild(tr);
+                });
+            }
+            buildTable();
+            courseSelect.onchange = buildTable;
+        }
+
+        function renderStudentView(){
+            const annList = document.getElementById("stuAnnouncements");
+            annList.innerHTML = "";
+            announcements.forEach(a=>{
+                const li = document.createElement("li");
+                li.textContent = a.text + " (" + a.by + ")";
+                annList.appendChild(li);
+            });
+
+            const attBody = document.getElementById("stuAttTableBody");
+            attBody.innerHTML = "";
+            // Dummy attendance data for student view
+            [["DBMS",20,22],["OOP",18,20],["Maths",19,21]].forEach(row=>{
+                const [course,att,total] = row;
+                const tr = document.createElement("tr");
+                const pct = Math.round(att/total*100);
+                tr.innerHTML = `<td>${course}</td><td>${att}</td><td>${total}</td><td>${pct}%</td>`;
+                attBody.appendChild(tr);
+            });
+            document.getElementById("stuAttendance").textContent = "92%"; // Static for demo
+
+            const gradeBody = document.getElementById("stuGradeTableBody");
+            gradeBody.innerHTML = "";
+            // Dummy grades data for student view
+            [["DBMS",78],["OOP",85],["Maths",90]].forEach(row=>{
+                const tr = document.createElement("tr");
+                tr.innerHTML = `<td>${row[0]}</td><td>${row[1]}%</td>`;
+                gradeBody.appendChild(tr);
+            });
+            document.getElementById("stuGpa").textContent = "8.3"; // Static for demo
+        }
+
+        function renderManagerReports(){
+            const attBody = document.getElementById("mgrAttBody");
+            attBody.innerHTML = "";
+            // Dummy manager attendance data
+            [["BSc CS 1A",91],["BSc CS 1B",88]].forEach(row=>{
+                const tr = document.createElement("tr");
+                tr.innerHTML = `<td>${row[0]}</td><td>${row[1]}%</td>`;
+                attBody.appendChild(tr);
+            });
+
+            const gradeBody = document.getElementById("mgrGradeBody");
+            gradeBody.innerHTML = "";
+            // Dummy manager grade data
+            [["DBMS",80],["OOP",84],["Maths",88]].forEach(row=>{
+                const tr = document.createElement("tr");
+                tr.innerHTML = `<td>${row[0]}</td><td>${row[1]}%</td>`;
+                gradeBody.appendChild(tr);
+            });
+        }
+
+        // Login logic
+        document.getElementById("loginForm").addEventListener("submit", e=>{
+            e.preventDefault();
+            const email = document.getElementById("loginEmail").value.trim();
+            // Note: Password is ignored for this front-end demo
+            const found = users.find(u=>u.email===email);
+            if(!found){
+                alert("Demo user not found. Use one of the emails shown above.");
+                return;
+            }
+            currentUser = found;
+            document.getElementById("currentRole").textContent = "Role: " + currentUser.role;
+            document.getElementById("currentUser").textContent = "User: " + currentUser.name;
+            document.getElementById("loginScreen").style.display = "none";
+            
+            // Render all necessary views based on role
+            buildMenu();
+            renderUsersTable();
+            renderTeacherClasses();
+            renderAttendanceUI();
+            renderGradeUI();
+            renderStudentView();
+            renderManagerReports();
+            renderStats();
+        });
+
+        document.getElementById("logoutBtn").addEventListener("click", ()=>{
+            currentUser = null;
+            document.getElementById("loginScreen").style.display = "flex";
+            document.getElementById("currentRole").textContent = "Role: -";
+            document.getElementById("currentUser").textContent = "User: Guest";
+        });
+
+        // Add user form
+        document.getElementById("addUserForm").addEventListener("submit", e=>{
+            e.preventDefault();
+            const name = document.getElementById("addUserName").value.trim();
+            const email = document.getElementById("addUserEmail").value.trim();
+            const role = document.getElementById("addUserRole").value;
+            if(!name || !email) return;
+            const nextId = users.length ? Math.max(...users.map(u=>u.id))+1 : 1;
+            users.push({ id:nextId, name, email, role, status:"Active" });
+            e.target.reset();
+            alert(`User ${name} added as ${role}.`);
+            renderUsersTable();
+            renderStats();
+        });
+
+        // Settings form
+        document.getElementById("settingsForm").addEventListener("submit", e=>{
+            e.preventDefault();
+            settings.attendance = document.getElementById("setAttendance").checked;
+            settings.grading = document.getElementById("setGrading").checked;
+            settings.scheduling = document.getElementById("setScheduling").checked;
+            settings.communication = document.getElementById("setCommunication").checked;
+            settings.gradingSystem = document.getElementById("setGradingSystem").value;
+            settings.year = document.getElementById("setYear").value;
+            settings.semester = document.getElementById("setSemester").value;
+            alert("Settings saved in front-end demo.");
+            renderStats();
+        });
+
+        // Save attendance
+        document.getElementById("saveAttendanceBtn").addEventListener("click", ()=>{
+            const classId = parseInt(document.getElementById("attClassSelect").value,10);
+            const checkboxes = document.querySelectorAll("#attTableBody input[type=checkbox]");
+            
+            // Clear existing records for this class (simple demo logic)
+            attendanceRecords = attendanceRecords.filter(r => r.classId !== classId);
+
+            checkboxes.forEach(cb=>{
+                const studentId = parseInt(cb.dataset.stu,10);
+                attendanceRecords.push({ classId, studentId, present:cb.checked });
+            });
+            alert(`Attendance for Class ID ${classId} saved (${checkboxes.length} records).`);
+        });
+
+        // Save grades
+        document.getElementById("saveGradesBtn").addEventListener("click", ()=>{
+            const course = document.getElementById("gradeCourseSelect").value;
+            const inputs = document.querySelectorAll("#gradeTableBody input[type=number]");
+            inputs.forEach(inp=>{
+                const studentId = parseInt(inp.dataset.stu,10);
+                const marks = parseInt(inp.value || "0",10);
+                const existingIndex = gradeRecords.findIndex(g=>g.course===course && g.studentId===studentId);
+                
+                if(existingIndex !== -1) gradeRecords[existingIndex].marks = marks;
+                else gradeRecords.push({ course, studentId, marks });
+            });
+            alert(`Grades for ${course} saved in memory (demo only).`);
+        });
+
+        // Initial stats for when not logged in yet
+        renderStats();
+    </script>
+
+</body>
+</html>
